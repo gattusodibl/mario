@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jungsteinzeit Quiz 🎮</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#1a1a2e;font-family:'Press Start 2P',monospace;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:20px}
+  .game{width:100%;max-width:600px;background:#1a1a2e;border:4px solid #e8c30f;border-radius:8px;overflow:hidden;box-shadow:0 0 40px #e8c30f44}
+
+  /* SKY BAR */
+  .sky{background:linear-gradient(180deg,#5c94fc 0%,#5c94fc 55%,#8bc34a 55%,#4caf50 100%);padding:14px 18px 10px;display:flex;justify-content:space-between;align-items:flex-start}
+  .score-box{background:#1a1a2e;border:2px solid #e8c30f;padding:8px 12px;border-radius:4px;font-size:7px;min-width:140px}
+  .score-box .label{color:#e8c30f;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+  .score-box .val{font-size:10px;color:#fff}
+  .star-mid{color:#e8c30f;font-size:20px;align-self:center;text-shadow:0 0 8px #e8c30f}
+
+  /* SVG ICONS */
+  .mario-icon{display:inline-block;vertical-align:middle}
+
+  /* CONTENT */
+  .content{padding:20px;background:#1a1a2e}
+  .screen{display:none}
+  .screen.active{display:block}
+
+  /* SETUP */
+  .title{color:#e8c30f;font-size:13px;text-align:center;margin-bottom:8px;text-shadow:2px 2px #b8960c}
+  .subtitle{color:#aaa;font-size:7px;text-align:center;margin-bottom:24px;line-height:2}
+  .player-row{display:flex;gap:12px;margin-bottom:20px}
+  .player-card{flex:1;background:#2d2d44;border:2px solid #555;border-radius:8px;padding:14px;text-align:center;transition:all 0.2s}
+  .player-card:hover{border-color:#e8c30f;background:#3d3d60}
+  .player-card .avatar{margin-bottom:10px}
+  .player-card .pname{color:#aaa;font-size:6px;margin-bottom:4px}
+  .player-card .char{color:#e8c30f;font-size:8px;margin-bottom:10px}
+  .name-input{background:#1a1a2e;border:2px solid #555;color:#fff;padding:8px;font-family:inherit;font-size:6px;border-radius:4px;width:100%;text-align:center}
+  .name-input:focus{border-color:#e8c30f;outline:none}
+  .hint{color:#888;font-size:6px;text-align:center;margin-top:12px;line-height:2.2}
+  .btn{background:#e8c30f;color:#1a1a2e;border:none;padding:12px 20px;border-radius:4px;font-family:inherit;font-size:9px;cursor:pointer;display:block;width:100%;margin-top:14px;transition:all 0.15s}
+  .btn:hover{background:#f5d020;transform:translateY(-1px)}
+  .btn:active{transform:translateY(0);background:#d4b00d}
+
+  /* QUESTION */
+  .q-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .qnum{color:#e8c30f;font-size:7px}
+  .turn-ind{color:#fff;font-size:6px;background:#2d2d44;border:1px solid #555;padding:5px 9px;border-radius:4px}
+  .progress-bar{background:#2d2d44;border-radius:4px;height:5px;margin-bottom:14px;overflow:hidden}
+  .progress-fill{height:100%;background:#e8c30f;border-radius:4px;transition:width 0.4s}
+  .question-box{background:#2d2d44;border:2px solid #e8c30f;border-radius:8px;padding:16px;margin-bottom:16px}
+  .cat-badge{font-size:6px;color:#e8c30f;margin-bottom:8px;opacity:0.8}
+  .question-text{color:#fff;font-size:8px;line-height:2}
+
+  /* BUZZ BUTTONS */
+  .buzz-section{display:flex;gap:10px;margin-bottom:12px}
+  .buzz-btn{flex:1;padding:14px 8px;border:none;border-radius:8px;font-family:inherit;font-size:7px;cursor:pointer;transition:all 0.2s;text-align:center;line-height:2}
+  .buzz-mario{background:#c0392b;color:#fff;border:3px solid #922b21}
+  .buzz-mario:hover:not(:disabled){background:#e74c3c;transform:scale(1.03);box-shadow:0 4px 12px #c0392b66}
+  .buzz-bowser{background:#1e8449;color:#fff;border:3px solid #145a32}
+  .buzz-bowser:hover:not(:disabled){background:#27ae60;transform:scale(1.03);box-shadow:0 4px 12px #1e844966}
+  .buzz-btn:disabled{opacity:0.35;cursor:not-allowed;transform:none;box-shadow:none}
+  .buzz-sub{font-size:6px;opacity:0.8;display:block;margin-top:2px}
+
+  /* ANSWER PHASE */
+  .answer-phase{display:none;margin-top:10px;background:#252540;border:1px solid #555;border-radius:6px;padding:12px}
+  .answer-phase.visible{display:block}
+  .buzzed-label{color:#e8c30f;font-size:7px;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+  .answer-input{width:100%;background:#1a1a2e;border:2px solid #e8c30f;color:#fff;padding:10px;font-family:inherit;font-size:7px;border-radius:4px;margin-bottom:10px}
+  .answer-input:focus{outline:none;border-color:#f5d020}
+  .judge-btns{display:flex;gap:8px}
+  .judge-btn{flex:1;padding:10px;border:none;border-radius:4px;font-family:inherit;font-size:7px;cursor:pointer;transition:all 0.15s}
+  .judge-correct{background:#27ae60;color:#fff}
+  .judge-correct:hover{background:#2ecc71}
+  .judge-wrong{background:#e74c3c;color:#fff}
+  .judge-wrong:hover{background:#c0392b}
+  .hint-small{color:#666;font-size:6px;text-align:center;margin-top:6px}
+
+  /* FEEDBACK */
+  .feedback{text-align:center;padding:20px 14px;border-radius:8px;margin-bottom:14px;background:#2d2d44;border:2px solid #555}
+  .feedback .emoji{font-size:44px;margin-bottom:10px;display:block}
+  .feedback .msg{font-size:8px;line-height:2;margin-bottom:8px}
+  .feedback .pts{font-size:12px;color:#e8c30f}
+  .correct-box{background:#1a3a2a;border:2px solid #27ae60;border-radius:6px;padding:12px;margin-bottom:14px}
+  .correct-box .label{color:#27ae60;font-size:6px;margin-bottom:6px}
+  .correct-box .text{color:#fff;font-size:7px;line-height:2}
+
+  /* LEADERBOARD */
+  .winner-banner{color:#e8c30f;font-size:10px;text-align:center;margin-bottom:14px;animation:pulse 1s infinite;display:flex;align-items:center;justify-content:center;gap:8px}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+  .lb-table{background:#2d2d44;border:2px solid #e8c30f;border-radius:8px;overflow:hidden;margin-bottom:16px}
+  .lb-row{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid #444;gap:10px}
+  .lb-row:last-child{border-bottom:none}
+  .lb-medal{font-size:18px;min-width:28px}
+  .lb-name{color:#fff;font-size:8px;flex:1;display:flex;align-items:center;gap:8px}
+  .lb-score{color:#e8c30f;font-size:11px}
+  .final-msg{color:#888;font-size:6px;text-align:center;margin-bottom:12px;line-height:2}
+
+  /* ANIMATIONS */
+  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  .bounce{animation:bounce 0.4s ease}
+</style>
+</head>
+<body>
+<div class="game">
+
+  <!-- SKY SCORE BAR -->
+  <div class="sky" id="skyBar">
+    <div class="score-box">
+      <div class="label">
+        <svg class="mario-icon" width="18" height="14" viewBox="0 0 18 14" fill="none">
+          <!-- Mario red cap -->
+          <rect x="3" y="3" width="12" height="3" rx="1.5" fill="#e8392e"/>
+          <rect x="1" y="5" width="16" height="3" rx="1" fill="#e8392e"/>
+          <!-- brim -->
+          <rect x="0" y="7" width="18" height="2" rx="1" fill="#c0281e"/>
+          <!-- M badge -->
+          <rect x="7" y="4" width="4" height="3" rx="0.5" fill="#fff"/>
+          <text x="9" y="6.8" text-anchor="middle" font-size="2.8" font-family="Arial" font-weight="bold" fill="#e8392e">M</text>
+        </svg>
+        <span id="labelMario">MARIO</span>
+      </div>
+      <div class="val" id="scoreMario">0 Punkte</div>
+    </div>
+    <div class="star-mid">★</div>
+    <div class="score-box" style="text-align:right">
+      <div class="label" style="justify-content:flex-end">
+        <span id="labelBowser">BOWSER</span>
+        <svg class="mario-icon" width="18" height="16" viewBox="0 0 18 16" fill="none">
+          <!-- Bowser shell/spikes -->
+          <polygon points="3,2 5,7 1,6" fill="#e8c30f"/>
+          <polygon points="9,0 10,5 7,5" fill="#e8c30f"/>
+          <polygon points="15,2 13,7 17,6" fill="#e8c30f"/>
+          <!-- head -->
+          <ellipse cx="9" cy="11" rx="6" ry="5" fill="#2e6e1a"/>
+          <!-- eyes -->
+          <circle cx="7" cy="10" r="1.5" fill="#fff"/>
+          <circle cx="11" cy="10" r="1.5" fill="#fff"/>
+          <circle cx="7.5" cy="10" r="0.8" fill="#c00"/>
+          <circle cx="11.5" cy="10" r="0.8" fill="#c00"/>
+          <!-- shell pattern -->
+          <rect x="6" y="13" width="6" height="1.5" rx="0.5" fill="#1a4a0e" opacity="0.5"/>
+        </svg>
+      </div>
+      <div class="val" id="scoreBowser">0 Punkte</div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- SETUP SCREEN -->
+    <div class="screen active" id="screenSetup">
+      <div class="title">JUNGSTEINZEIT<br>QUIZ</div>
+      <div class="subtitle">2 Spieler · Wer kennt die Jungsteinzeit besser?<br>Buzz · Antworten · Punkte sammeln!</div>
+      <div class="player-row">
+        <div class="player-card">
+          <div class="avatar">
+            <svg width="44" height="36" viewBox="0 0 44 36" fill="none">
+              <rect x="8" y="8" width="28" height="7" rx="3.5" fill="#e8392e"/>
+              <rect x="4" y="13" width="36" height="7" rx="2" fill="#e8392e"/>
+              <rect x="2" y="18" width="40" height="5" rx="2" fill="#c0281e"/>
+              <rect x="16" y="9" width="12" height="8" rx="1.5" fill="#fff"/>
+              <text x="22" y="15.5" text-anchor="middle" font-size="6" font-family="Arial" font-weight="bold" fill="#e8392e">M</text>
+              <rect x="10" y="26" width="24" height="8" rx="2" fill="#f4a460"/>
+              <circle cx="16" cy="29" r="2" fill="#8B6914"/>
+              <circle cx="28" cy="29" r="2" fill="#8B6914"/>
+            </svg>
+          </div>
+          <div class="pname">SPIELER 1</div>
+          <div class="char">= Mario</div>
+          <input class="name-input" id="nameMario" type="text" value="Mario" maxlength="10" placeholder="Name...">
+        </div>
+        <div class="player-card">
+          <div class="avatar">
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+              <polygon points="8,4 11,16 4,13" fill="#e8c30f"/>
+              <polygon points="22,1 24,13 18,13" fill="#e8c30f"/>
+              <polygon points="36,4 33,16 40,13" fill="#e8c30f"/>
+              <ellipse cx="22" cy="32" rx="14" ry="11" fill="#2e6e1a"/>
+              <ellipse cx="22" cy="32" rx="11" ry="7" fill="#3d9124" opacity="0.5"/>
+              <circle cx="17" cy="29" r="3.5" fill="#fff"/>
+              <circle cx="27" cy="29" r="3.5" fill="#fff"/>
+              <circle cx="18" cy="29" r="2" fill="#c00"/>
+              <circle cx="28" cy="29" r="2" fill="#c00"/>
+              <path d="M16 36 Q22 40 28 36" stroke="#1a4a0e" stroke-width="1.5" fill="none"/>
+              <rect x="18" y="36" width="8" height="3" rx="1" fill="#1a4a0e" opacity="0.4"/>
+            </svg>
+          </div>
+          <div class="pname">SPIELER 2</div>
+          <div class="char">= Bowser</div>
+          <input class="name-input" id="nameBowser" type="text" value="Bowser" maxlength="10" placeholder="Name...">
+        </div>
+      </div>
+      <div class="hint">
+        Wer als erstes buzzt, darf antworten!<br>
+        ✓ Richtig = +3 Punkte &nbsp;|&nbsp; ⚡ Blitz (&lt;5 Sek) = +4 Punkte<br>
+        ✗ Falsch = -1 Punkt &nbsp;|&nbsp; Lehrperson bewertet
+      </div>
+      <button class="btn" onclick="startGame()">▶ SPIEL STARTEN</button>
+    </div>
+
+    <!-- QUESTION SCREEN -->
+    <div class="screen" id="screenQuestion">
+      <div class="q-header">
+        <span class="qnum" id="qNum">FRAGE 1/12</span>
+        <span class="turn-ind" id="turnInd">Wer buzzt zuerst?</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      <div class="question-box">
+        <div class="cat-badge" id="catBadge">KATEGORIE</div>
+        <div class="question-text" id="questionText">Lade...</div>
+      </div>
+      <div class="buzz-section" id="buzzSection">
+        <button class="buzz-btn buzz-mario" id="buzzM" onclick="buzz('mario')">
+          <svg width="28" height="22" viewBox="0 0 28 22" style="display:block;margin:0 auto 4px">
+            <rect x="5" y="5" width="18" height="4.5" rx="2.2" fill="#e8392e"/>
+            <rect x="2" y="8" width="24" height="4.5" rx="1.5" fill="#e8392e"/>
+            <rect x="1" y="11" width="26" height="3" rx="1.5" fill="#c0281e"/>
+            <rect x="10" y="5.5" width="8" height="5" rx="1" fill="#fff"/>
+            <text x="14" y="9.5" text-anchor="middle" font-size="4" font-family="Arial" font-weight="bold" fill="#e8392e">M</text>
+          </svg>
+          <span id="buzzLabelM">MARIO</span>
+          <span class="buzz-sub">BUZZ!</span>
+        </button>
+        <button class="buzz-btn buzz-bowser" id="buzzB" onclick="buzz('bowser')">
+          <svg width="28" height="28" viewBox="0 0 28 28" style="display:block;margin:0 auto 4px">
+            <polygon points="5,2 7,10 2,8" fill="#e8c30f"/>
+            <polygon points="14,0 15.5,8 11.5,8" fill="#e8c30f"/>
+            <polygon points="23,2 21,10 26,8" fill="#e8c30f"/>
+            <ellipse cx="14" cy="21" rx="9" ry="7" fill="#2e6e1a"/>
+            <circle cx="10.5" cy="19" r="2.2" fill="#fff"/>
+            <circle cx="17.5" cy="19" r="2.2" fill="#fff"/>
+            <circle cx="11" cy="19" r="1.2" fill="#c00"/>
+            <circle cx="18" cy="19" r="1.2" fill="#c00"/>
+          </svg>
+          <span id="buzzLabelB">BOWSER</span>
+          <span class="buzz-sub">BUZZ!</span>
+        </button>
+      </div>
+      <div class="answer-phase" id="answerPhase">
+        <div class="buzzed-label" id="buzzedLabel">
+          <svg width="16" height="12" viewBox="0 0 16 12" fill="none" id="buzzedIcon">
+            <rect x="2" y="2" width="12" height="3" rx="1.5" fill="#e8392e"/>
+            <rect x="0" y="4" width="16" height="3" rx="1" fill="#e8392e"/>
+            <rect x="-1" y="6" width="18" height="2" rx="1" fill="#c0281e"/>
+          </svg>
+          <span id="buzzedName">buzzed!</span>
+        </div>
+        <input class="answer-input" id="answerInput" type="text" placeholder="Antwort eingeben..." maxlength="80">
+        <div class="judge-btns">
+          <button class="judge-btn judge-correct" onclick="judgeAnswer(true)">✓ RICHTIG</button>
+          <button class="judge-btn judge-wrong" onclick="judgeAnswer(false)">✗ FALSCH</button>
+        </div>
+        <div class="hint-small">Lehrperson bewertet die Antwort</div>
+      </div>
+    </div>
+
+    <!-- ANSWER/FEEDBACK SCREEN -->
+    <div class="screen" id="screenAnswer">
+      <div class="feedback" id="feedbackBox">
+        <span class="emoji" id="feedbackEmoji">🎉</span>
+        <div class="msg" id="feedbackMsg">Super!</div>
+        <div class="pts" id="feedbackPts">+3 Punkte!</div>
+      </div>
+      <div class="correct-box">
+        <div class="label">MUSTERLÖSUNG:</div>
+        <div class="text" id="correctAnswer">...</div>
+      </div>
+      <button class="btn" onclick="nextQuestion()">NÄCHSTE FRAGE ▶</button>
+    </div>
+
+    <!-- LEADERBOARD SCREEN -->
+    <div class="screen" id="screenLeaderboard">
+      <div class="title" style="margin-bottom:12px">GAME OVER!</div>
+      <div class="winner-banner" id="winnerBanner">★ ★ ★</div>
+      <div class="lb-table" id="lbContent"></div>
+      <div class="final-msg">Alle 12 Fragen beantwortet!<br>Gut gemacht!</div>
+      <button class="btn" onclick="restartGame()">↺ NOCHMAL SPIELEN</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const questions=[
+  {q:"Warum wurden die Menschen sesshaft? Was passierte am Ende der Eiszeit?",a:"Es wurde wärmer, grosse Jagdtiere verschwanden. Die Menschen lernten Pflanzen anzubauen und Tiere zu zähmen – so blieben sie an einem Ort.",cat:"Wandel"},
+  {q:"Was ist der Unterschied zwischen Altsteinzeit und Jungsteinzeit?",a:"Altsteinzeit: Jäger und Sammler, Nomaden. Jungsteinzeit: sesshaft, Ackerbau und Viehzucht, feste Dörfer.",cat:"Vergleich"},
+  {q:"Was bedeutet das Wort 'sesshaft'?",a:"Sesshaft = dauerhaft an einem Ort wohnen bleiben und nicht mehr umherziehen.",cat:"Begriffe"},
+  {q:"Wie hiessen die ersten festen Häuser der Jungsteinzeit? Woraus waren sie gebaut?",a:"Langhäuser – aus Holzpfosten, Flechtwerk (Zweige) und Lehm. Das Dach war mit Stroh oder Schilf gedeckt.",cat:"Wohnen"},
+  {q:"Was ist Ackerbau? Nenne zwei wichtige Getreidearten der Jungsteinzeit.",a:"Ackerbau = Pflanzen auf Feldern anbauen. Wichtige Getreidearten: Weizen, Gerste, Emmer.",cat:"Ackerbau"},
+  {q:"Was ist Viehzucht? Nenne drei Nutztiere der Jungsteinzeit.",a:"Viehzucht = Tiere zähmen und halten. Nutztiere: Rind, Schaf, Ziege, Schwein, Hund.",cat:"Viehzucht"},
+  {q:"Wozu diente der Steinbohrer? Erkläre seine Funktion.",a:"Mit dem Steinbohrer konnte man Löcher in Holz, Knochen und Stein bohren – wichtig zum Bauen von Werkzeugen.",cat:"Werkzeuge"},
+  {q:"Was ist Birkenpech und wofür wurde es genutzt?",a:"Birkenpech ist ein schwarzer, klebriger Naturkleber aus Birkenrinde. Er wurde genutzt, um Werkzeugteile zusammenzukleben (z.B. Speer, Pfeil).",cat:"Werkzeuge"},
+  {q:"Wozu nutzten die Menschen der Jungsteinzeit das Weben? Was stellten sie her?",a:"Mit dem Weben stellten sie Stoffe her – aus Wolle von Schafen oder aus Flachspflanzen. Daraus machten sie Kleidung.",cat:"Werkzeuge"},
+  {q:"Was bedeutet Arbeitsteilung? Warum war sie in der Jungsteinzeit wichtig?",a:"Arbeitsteilung = jeder macht die Aufgabe, die er am besten kann. Die Arbeit geht schneller, das Leben wird besser organisiert. Es gab Töpfer, Jäger, Bauern, Weber usw.",cat:"Arbeit"},
+  {q:"Was ist Tauschhandel? Gib ein Beispiel!",a:"Tauschhandel = Dinge tauschen ohne Geld. Beispiel: Töpfe gegen Getreide, Werkzeuge gegen Stoffe.",cat:"Handel"},
+  {q:"Was ist die 'Neolithische Revolution'? Erkläre diesen Begriff.",a:"Der grosse Wandel vom nomadischen Leben (Jäger/Sammler) zum sesshaften Bauernleben mit Ackerbau und Viehzucht.",cat:"Begriffe"}
+];
+
+let scores={mario:0,bowser:0};
+let current=0,shuffled=[],buzzedPlayer=null,buzzTime=null;
+let names={mario:'Mario',bowser:'Bowser'};
+
+function shuffle(a){let r=[...a];for(let i=r.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;}
+
+function marioSVG(size=20){return `<svg width="${size}" height="${Math.round(size*0.82)}" viewBox="0 0 20 16" fill="none"><rect x="3" y="3" width="14" height="4" rx="2" fill="#e8392e"/><rect x="1" y="6" width="18" height="4" rx="1.5" fill="#e8392e"/><rect x="0" y="9" width="20" height="2.5" rx="1.2" fill="#c0281e"/><rect x="7" y="3.5" width="6" height="4" rx="1" fill="#fff"/><text x="10" y="7" text-anchor="middle" font-size="3.5" font-family="Arial" font-weight="bold" fill="#e8392e">M</text></svg>`;}
+
+function bowserSVG(size=20){return `<svg width="${size}" height="${Math.round(size*1.1)}" viewBox="0 0 20 22" fill="none"><polygon points="4,1 6,8 1,6" fill="#e8c30f"/><polygon points="10,0 11.5,7 8,7" fill="#e8c30f"/><polygon points="16,1 14,8 19,6" fill="#e8c30f"/><ellipse cx="10" cy="16" rx="7" ry="6" fill="#2e6e1a"/><circle cx="7" cy="14.5" r="2" fill="#fff"/><circle cx="13" cy="14.5" r="2" fill="#fff"/><circle cx="7.5" cy="14.5" r="1.1" fill="#c00"/><circle cx="13.5" cy="14.5" r="1.1" fill="#c00"/></svg>`;}
+
+function updateUI(){
+  document.getElementById('scoreMario').textContent=scores.mario+' Punkte';
+  document.getElementById('scoreBowser').textContent=scores.bowser+' Punkte';
+  document.getElementById('labelMario').textContent=names.mario.toUpperCase();
+  document.getElementById('labelBowser').textContent=names.bowser.toUpperCase();
+  document.getElementById('buzzLabelM').textContent=names.mario.toUpperCase();
+  document.getElementById('buzzLabelB').textContent=names.bowser.toUpperCase();
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startGame(){
+  names.mario=document.getElementById('nameMario').value.trim()||'Mario';
+  names.bowser=document.getElementById('nameBowser').value.trim()||'Bowser';
+  scores={mario:0,bowser:0};
+  current=0;
+  shuffled=shuffle(questions);
+  updateUI();
+  showScreen('screenQuestion');
+  loadQuestion();
+}
+
+function loadQuestion(){
+  if(current>=shuffled.length){showLeaderboard();return;}
+  const q=shuffled[current];
+  document.getElementById('qNum').textContent='FRAGE '+(current+1)+'/'+shuffled.length;
+  document.getElementById('catBadge').textContent='★ '+q.cat.toUpperCase();
+  document.getElementById('questionText').textContent=q.q;
+  document.getElementById('progressFill').style.width=(current/shuffled.length*100)+'%';
+  document.getElementById('turnInd').textContent='Wer buzzt zuerst?';
+  document.getElementById('buzzSection').style.opacity='1';
+  document.getElementById('buzzM').disabled=false;
+  document.getElementById('buzzB').disabled=false;
+  document.getElementById('answerPhase').classList.remove('visible');
+  document.getElementById('answerInput').value='';
+  buzzedPlayer=null;buzzTime=null;
+}
+
+function buzz(player){
+  buzzedPlayer=player;
+  buzzTime=Date.now();
+  document.getElementById('buzzM').disabled=true;
+  document.getElementById('buzzB').disabled=true;
+  document.getElementById('buzzSection').style.opacity='0.45';
+  const isMario=player==='mario';
+  const iconHTML=isMario?marioSVG(18):bowserSVG(18);
+  document.getElementById('buzzedIcon').outerHTML=iconHTML;
+  document.getElementById('buzzedName').textContent=(isMario?names.mario:names.bowser)+' buzzed!';
+  document.getElementById('answerPhase').classList.add('visible');
+  document.getElementById('answerInput').focus();
+  document.getElementById('turnInd').textContent=(isMario?names.mario:names.bowser).toUpperCase()+' antwortet!';
+}
+
+function judgeAnswer(correct){
+  const elapsed=(Date.now()-buzzTime)/1000;
+  let pts=correct?(elapsed<5?4:3):-1;
+  scores[buzzedPlayer]+=pts;
+  updateUI();
+  const emojis={fast:'⚡',correct:'🎉',wrong:'😱'};
+  document.getElementById('feedbackEmoji').textContent=correct?(elapsed<5?emojis.fast:emojis.correct):emojis.wrong;
+  const msgEl=document.getElementById('feedbackMsg');
+  if(correct){
+    msgEl.innerHTML=`<span style="color:${elapsed<5?'#e8c30f':'#27ae60'}">${elapsed<5?'BLITZANTWORT! Super schnell!':'RICHTIG! Ausgezeichnet!'}</span>`;
+  } else {
+    msgEl.innerHTML=`<span style="color:#e74c3c">Leider falsch...</span>`;
+  }
+  document.getElementById('feedbackPts').textContent=(correct?'+':'')+pts+' Punkt'+(Math.abs(pts)!==1?'e':'')+'!';
+  document.getElementById('correctAnswer').textContent=shuffled[current].a;
+  showScreen('screenAnswer');
+}
+
+function nextQuestion(){
+  current++;
+  showScreen('screenQuestion');
+  if(current>=shuffled.length){showLeaderboard();return;}
+  loadQuestion();
+}
+
+function showLeaderboard(){
+  showScreen('screenLeaderboard');
+  const players=[
+    {name:names.mario,score:scores.mario,svg:marioSVG(22)},
+    {name:names.bowser,score:scores.bowser,svg:bowserSVG(22)}
+  ].sort((a,b)=>b.score-a.score);
+  const w=players[0];
+  const isTie=players[0].score===players[1].score;
+  document.getElementById('winnerBanner').innerHTML=isTie
+    ?'★ UNENTSCHIEDEN! ★'
+    :w.svg+' '+w.name.toUpperCase()+' GEWINNT! '+w.svg;
+  document.getElementById('lbContent').innerHTML=players.map((p,i)=>`
+    <div class="lb-row">
+      <span class="lb-medal">${i===0?'🥇':'🥈'}</span>
+      <span class="lb-name">${p.svg} ${p.name}</span>
+      <span class="lb-score">${p.score} Punkte</span>
+    </div>`).join('');
+}
+
+function restartGame(){
+  scores={mario:0,bowser:0};current=0;
+  updateUI();
+  showScreen('screenSetup');
+}
+
+updateUI();
+</script>
+</body>
+</html>
